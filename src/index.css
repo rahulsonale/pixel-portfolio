@@ -1,0 +1,103 @@
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
+@import "tailwindcss";
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #14251b;
+}
+
+.pixel-font {
+  font-family: "Press Start 2P", monospace;
+}
+
+.marquee {
+  display: inline-block;
+  animation: marquee 18s linear infinite;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    animation: none;
+  }
+}
+
+/* Retro CRT scanline effect */
+.retro-screen {
+  position: relative;
+  isolation: isolate;
+}
+
+.retro-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(0, 0, 0, 0.09) 4px
+  );
+
+  opacity: 0.45;
+}
+
+/* Pixel grid background */
+.pixel-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+
+  background-size: 24px 24px;
+}
+
+/* Floating animation */
+@keyframes pixel-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.pixel-float {
+  animation: pixel-float 3s ease-in-out infinite;
+}
+
+/* Retro icon hover */
+.desktop-icon {
+  transition: transform 0.2s ease;
+}
+
+.desktop-icon:hover {
+  transform: translateY(-5px) scale(1.05);
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .pixel-float {
+    animation: none;
+  }
+
+  .desktop-icon {
+    transition: none;
+  }
+}
