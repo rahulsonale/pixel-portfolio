@@ -1,17 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { motion } from "motion/react";
 
 import DesktopWindow from "../components/DesktopWindow.jsx";
 import PixelCharacter from "../components/PixelCharacter.jsx";
 import Taskbar from "../components/Taskbar.jsx";
 import BootScreen from "../components/BootScreen.jsx";
+
 import {
-  playClickSound,
   playOpenSound,
   playCloseSound,
   playDropSound,
   playBootSound,
 } from "../utils/sound.js";
+
 import {
   Globe,
   Zap,
@@ -24,6 +25,7 @@ import {
   VolumeX,
 } from "lucide-react";
 
+// Desktop shortcuts
 const shortcuts = [
   { name: "Projects", icon: Globe, color: "#ff8fb3" },
   { name: "Skills", icon: Zap, color: "#ffd34d" },
@@ -34,9 +36,9 @@ const shortcuts = [
   { name: "GitHub", icon: Code2, color: "#a8f52b" },
 ];
 
+// Desktop Shortcut Component
 function DesktopShortcut({ name, Icon, color, onOpen, onDrop }) {
   const wasDragged = useRef(false);
-  const dragControls = useRef(false);
 
   return (
     <motion.button
@@ -50,24 +52,29 @@ function DesktopShortcut({ name, Icon, color, onOpen, onDrop }) {
         cursor: "grabbing",
       }}
       whileHover={{ scale: 1.05 }}
-      onDragStart={() => {
-        wasDragged.current = true;
-        dragControls.current = true;
+      onPointerDown={() => {
+        // Reset drag detection for every new interaction
+        wasDragged.current = false;
       }}
-      onDragEnd={() => {
-        dragControls.current = false;
-        onDrop();
+      onDragStart={() => {
+        wasDragged.current = false;
+      }}
+      onDragEnd={(event, info) => {
+        const hasMoved =
+          Math.abs(info.offset.x) > 5 || Math.abs(info.offset.y) > 5;
+
+        if (hasMoved) {
+          wasDragged.current = true;
+          onDrop();
+        }
       }}
       onClick={() => {
-        if (wasDragged.current || dragControls.current) {
+        if (wasDragged.current) {
           wasDragged.current = false;
           return;
         }
 
         onOpen(name);
-      }}
-      onPointerDown={() => {
-        wasDragged.current = false;
       }}
       className="desktop-icon group relative flex w-24 touch-none cursor-grab flex-col items-start gap-2 text-left active:cursor-grabbing"
       aria-label={`Open ${name}`}
@@ -90,6 +97,7 @@ export default function Home() {
   const [activeWindow, setActiveWindow] = useState(null);
   const [isMinimized, setIsMinimized] = useState(false);
   const [isBooting, setIsBooting] = useState(true);
+
   const [soundEnabled, setSoundEnabled] = useState(() => {
     return localStorage.getItem("portfolio-sound") === "true";
   });
@@ -98,6 +106,7 @@ export default function Home() {
     const nextValue = !soundEnabled;
 
     setSoundEnabled(nextValue);
+
     localStorage.setItem("portfolio-sound", String(nextValue));
 
     if (nextValue) {
@@ -105,11 +114,13 @@ export default function Home() {
     }
   };
 
+  // Handle Desktop Shortcut Click
   const handleShortcutClick = (name) => {
     if (soundEnabled) {
       playOpenSound();
     }
 
+    // GitHub
     if (name === "GitHub") {
       window.open(
         "https://github.com/rahulsonale",
@@ -119,15 +130,21 @@ export default function Home() {
       return;
     }
 
+    // Resume
     if (name === "Resume") {
-      window.open("/Rahul_Sonale_Resume.pdf", "_blank", "noopener,noreferrer");
+      const resumeUrl = `${import.meta.env.BASE_URL}Rahul_Sonale_Resume.pdf`;
+
+      window.open(resumeUrl, "_blank", "noopener,noreferrer");
+
       return;
     }
 
+    // Open Desktop Window
     setActiveWindow(name);
     setIsMinimized(false);
   };
 
+  // Close Active Window
   const handleCloseWindow = () => {
     if (soundEnabled) {
       playCloseSound();
@@ -137,9 +154,18 @@ export default function Home() {
     setIsMinimized(false);
   };
 
+  // Minimize / Restore Window
   const handleTaskbarClick = () => {
     if (!activeWindow) return;
+
     setIsMinimized((prev) => !prev);
+  };
+
+  // Handle Shortcut Drop
+  const handleShortcutDrop = () => {
+    if (soundEnabled) {
+      playDropSound();
+    }
   };
 
   return (
@@ -157,6 +183,7 @@ export default function Home() {
           <span className="pixel-font text-xs">RAHUL SONALE</span>
         </div>
 
+        {/* Sound Toggle */}
         <button
           type="button"
           onClick={toggleSound}
@@ -184,11 +211,7 @@ export default function Home() {
               Icon={Icon}
               color={color}
               onOpen={handleShortcutClick}
-              onDrop={() => {
-                if (soundEnabled) {
-                  playDropSound();
-                }
-              }}
+              onDrop={handleShortcutDrop}
             />
           ))}
         </div>

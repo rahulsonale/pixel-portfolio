@@ -20,7 +20,7 @@ const projects = [
       "A full-stack Learning Management System built with the MERN stack, designed to simplify online education for students and instructors. The platform enables instructors to create and manage courses, upload lectures, and monitor enrollments, while students can explore courses, enroll, and track their learning progress. Features include secure JWT authentication, role-based access control, AI-powered lecture summaries and learning assistance, and RESTful APIs. Built with React, Redux Toolkit, RTK Query, Node.js, Express.js, and MongoDB, and deployed using Netlify and Render.",
     stack: "React • Redux Toolkit • RTK Query • Node.js • MongoDB",
     github: "https://github.com/rahulsonale/Learning_Management_System",
-    demo: "https://lms-frontend-r.netlify.app/",
+    demo: "https://lms-frontend-ra.netlify.app/",
   },
   {
     name: "WanderTravel",
@@ -768,7 +768,7 @@ export default function DesktopWindow({
               </a>
 
               <a
-                href="/Rahul_Sonale_Resume.pdf"
+                href={`${import.meta.env.BASE_URL}Rahul_Sonale_Resume.pdf`}
                 download="Rahul_Sonale_Resume.pdf"
                 className="flex items-center justify-between border-2 border-black bg-[#b7ff36] p-4 font-bold hover:bg-lime-300"
               >
